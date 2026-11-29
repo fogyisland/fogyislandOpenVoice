@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>OpenVoice Node.js · 纯 Node 声音克隆</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css?v=4" />
   </head>
   <body data-mode="onnx">
     <header class="topbar">
@@ -106,7 +107,7 @@
 
         <details class="advanced settings-panel" id="settings-panel">
           <summary>接口设置 <span class="hint-inline">保存到 .env，立即生效</span></summary>
-          <div class="advanced-body">
+          <form class="advanced-body" id="settings-form" onsubmit="return false">
             <p id="settings-note" class="hint">配置 OpenAI 兼容 TTS 后，可使用「基础说话人」中的 OpenAI 选项合成任意语言。</p>
             <div class="field">
               <label for="setting-base-url">接口地址</label>
@@ -128,7 +129,7 @@
             </div>
             <p id="onnx-status" class="hint"></p>
             <button id="settings-save" class="button" type="button">保存设置</button>
-          </div>
+          </form>
         </details>
 
         <button id="generate" class="primary" type="button" disabled>
@@ -176,6 +177,6 @@
     </main>
 
     <footer class="footer" id="footer-note">本地运行 · 数据不会离开这台设备 · 基于 MyShell OpenVoice</footer>
-    <script type="module" src="/js/app.js"></script>
+    <script type="module" src="/js/app.js?v=4"></script>
   </body>
 </html>

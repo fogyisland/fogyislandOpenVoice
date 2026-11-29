@@ -199,7 +199,7 @@ export function createServer(dependencies: ServerDependencies): http.Server {
       throw new AppError('NOT_FOUND', '资源不存在', 404);
     }
     try {
-      await sendFile(request, response, filePath, contentType, extension !== '.html');
+      await sendFile(request, response, filePath, contentType, false);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
         throw new AppError('NOT_FOUND', '资源不存在', 404);
