@@ -1,0 +1,33 @@
+{
+  "name": "openvoice-node",
+  "version": "1.0.0",
+  "description": "Local-first Node.js application for MyShell OpenVoice instant voice cloning",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "setup": "node scripts/setup-check.mjs",
+    "bundle:node": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\bundle-node.ps1",
+    "bundle:node:unix": "bash scripts/bundle-node.sh",
+    "bundle:model:v2": "node scripts/bundle-model-v2.mjs",
+    "model:onnx": "node scripts/onnx-model.mjs --check",
+    "model:onnx:download": "node scripts/onnx-model.mjs --download",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "onnxruntime-node": "^1.31.1"
+  }
+}
