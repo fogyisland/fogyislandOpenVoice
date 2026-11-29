@@ -12,12 +12,13 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">OV</span>
         <div class="brand-text"><strong>OpenVoice</strong><span>本地声音克隆工作台</span></div>
-        <span class="mode-badge is-node">Node.js 模式</span>
+        <span class="mode-badge" id="mode-badge">Node.js 模式</span>
       </div>
       <div class="topbar-actions">
-        <div class="mode-switch" role="tablist" aria-label="推理模式">
-          <a class="mode-switch-tab" href="/" role="tab" title="Python 模式">Python</a>
-          <a class="mode-switch-tab is-active" href="/node" role="tab" aria-current="page" title="纯 Node.js 模式">Node.js</a>
+        <div class="mode-toggle" id="mode-toggle" data-active="onnx" role="tablist" aria-label="推理模式">
+          <span class="mode-toggle-thumb" aria-hidden="true"></span>
+          <button class="mode-toggle-option" type="button" role="tab" aria-selected="false" data-mode="python">Python</button>
+          <button class="mode-toggle-option is-active" type="button" role="tab" aria-selected="true" data-mode="onnx">Node.js</button>
         </div>
         <span id="engine-pill" class="status" role="status"><i aria-hidden="true"></i><span>连接中…</span></span>
         <button id="theme-toggle" class="icon-button" type="button" aria-label="切换明暗主题" title="切换明暗主题">
@@ -28,14 +29,14 @@
 
     <main class="layout">
       <section class="panel" id="composer" aria-labelledby="composer-title">
-        <h1 id="composer-title" class="sr-only">语音合成控制台（Node.js 模式）</h1>
+        <h1 id="composer-title" class="sr-only">语音合成控制台</h1>
         <p class="step">01 · 输入内容</p>
 
         <div class="field">
           <div class="field-head"><label for="text">要合成的文本</label><span id="counter" class="counter">0 / 500</span></div>
           <textarea id="text" maxlength="500" rows="4" aria-describedby="text-help text-error"
-            placeholder="输入中文或英文，一到两句话效果更佳">你好，这是纯 Node.js 模式的声音克隆测试。</textarea>
-          <p id="text-help" class="hint">支持中英文及多语言；自动检测语言，也可在下方手动指定。</p>
+            placeholder="输入中文或英文，一到两句话效果更佳">你好，欢迎使用本地 OpenVoice 声音克隆工作台。</textarea>
+          <p id="text-help" class="hint">支持中英文；自动检测语言，也可在下方手动指定。</p>
           <p id="text-error" class="field-error" role="alert"></p>
           <div class="samples">
             <button type="button" data-sample="zh">填入中文示例</button>
@@ -61,7 +62,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="style">语音风格 <span id="style-note" class="hint-inline">由基础 TTS 决定</span></label>
+            <label for="style">语音风格 <span id="style-note" class="hint-inline">中文仅支持默认</span></label>
             <select id="style"><option value="default">default · 默认</option></select>
             <p id="style-error" class="field-error" role="alert"></p>
           </div>
@@ -81,14 +82,14 @@
           <input id="file" type="file" accept="audio/*" hidden />
         </div>
 
-        <details class="advanced" open>
+        <details class="advanced">
           <summary>高级设置</summary>
           <div class="advanced-body">
             <div class="field">
-              <label for="provider">基础说话人 <span id="provider-note" class="hint-inline">由 OpenAI 兼容接口提供</span></label>
-              <select id="provider"><option value="openai">OpenAI 兼容 TTS</option></select>
+              <label for="provider">基础说话人 <span id="provider-note" class="hint-inline">决定语言与口音</span></label>
+              <select id="provider"><option value="builtin">内置（中/英）</option></select>
             </div>
-            <div class="field" id="voice-field">
+            <div class="field" id="voice-field" hidden>
               <label for="tts-voice">OpenAI 音色</label>
               <input id="tts-voice" type="text" value="nova" maxlength="40" />
             </div>
@@ -103,10 +104,10 @@
           </div>
         </details>
 
-        <details class="advanced settings-panel" id="settings-panel" open>
+        <details class="advanced settings-panel" id="settings-panel">
           <summary>接口设置 <span class="hint-inline">保存到 .env，立即生效</span></summary>
           <div class="advanced-body">
-            <p id="settings-note" class="hint">纯 Node.js 模式运行时<strong>不需要 Python</strong>。基础语音由 OpenAI 兼容 TTS 生成；ONNX 模型缺失时启动脚本会询问是否下载。</p>
+            <p id="settings-note" class="hint">配置 OpenAI 兼容 TTS 后，可使用「基础说话人」中的 OpenAI 选项合成任意语言。</p>
             <div class="field">
               <label for="setting-base-url">接口地址</label>
               <input id="setting-base-url" type="text" placeholder="https://api.openai.com/v1" spellcheck="false" />
@@ -146,7 +147,7 @@
         <div id="progress" class="progress" role="status" aria-live="polite" hidden>
           <p id="progress-text">正在合成…</p>
           <div class="progress-track"><span></span></div>
-          <small>首次加载 ONNX 模型约需 2 秒</small>
+          <small id="progress-note">首次加载模型可能需要几十秒</small>
         </div>
 
         <div id="empty" class="empty">
@@ -162,7 +163,7 @@
           <div class="result-actions">
             <a id="download" class="button" href="#" download="openvoice.wav">下载 WAV</a>
             <button id="copy" class="button secondary" type="button">复制链接</button>
-            <button id="detect" class="button secondary" type="button" hidden>检测水印</button>
+            <button id="detect" class="button secondary" type="button">检测水印</button>
           </div>
           <p id="detect-result" class="hint" role="status" hidden></p>
         </div>
@@ -174,7 +175,7 @@
       </section>
     </main>
 
-    <footer class="footer">纯 Node.js 推理 · 使用 ONNX Runtime · 运行时无需 Python</footer>
+    <footer class="footer" id="footer-note">本地运行 · 数据不会离开这台设备 · 基于 MyShell OpenVoice</footer>
     <script type="module" src="/js/app.js"></script>
   </body>
 </html>

@@ -12,12 +12,13 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">OV</span>
         <div class="brand-text"><strong>OpenVoice</strong><span>本地声音克隆工作台</span></div>
-        <span class="mode-badge">Python 模式</span>
+        <span class="mode-badge" id="mode-badge">Python 模式</span>
       </div>
       <div class="topbar-actions">
-        <div class="mode-switch" role="tablist" aria-label="推理模式">
-          <a class="mode-switch-tab is-active" href="/" role="tab" aria-current="page" title="Python 模式">Python</a>
-          <a class="mode-switch-tab" href="/node" role="tab" title="纯 Node.js 模式">Node.js</a>
+        <div class="mode-toggle" id="mode-toggle" data-active="python" role="tablist" aria-label="推理模式">
+          <span class="mode-toggle-thumb" aria-hidden="true"></span>
+          <button class="mode-toggle-option is-active" type="button" role="tab" aria-selected="true" data-mode="python">Python</button>
+          <button class="mode-toggle-option" type="button" role="tab" aria-selected="false" data-mode="onnx">Node.js</button>
         </div>
         <span id="engine-pill" class="status" role="status"><i aria-hidden="true"></i><span>连接中…</span></span>
         <button id="theme-toggle" class="icon-button" type="button" aria-label="切换明暗主题" title="切换明暗主题">
@@ -146,7 +147,7 @@
         <div id="progress" class="progress" role="status" aria-live="polite" hidden>
           <p id="progress-text">正在合成…</p>
           <div class="progress-track"><span></span></div>
-          <small>首次加载模型可能需要几十秒</small>
+          <small id="progress-note">首次加载模型可能需要几十秒</small>
         </div>
 
         <div id="empty" class="empty">
@@ -174,7 +175,7 @@
       </section>
     </main>
 
-    <footer class="footer">本地运行 · 数据不会离开这台设备 · 基于 MyShell OpenVoice</footer>
+    <footer class="footer" id="footer-note">本地运行 · 数据不会离开这台设备 · 基于 MyShell OpenVoice</footer>
     <script type="module" src="/js/app.js"></script>
   </body>
 </html>

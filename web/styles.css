@@ -80,20 +80,25 @@ button, select, input[type="range"] { cursor: pointer; }
 .mode-badge.is-node { border: 1px solid var(--accent); }
 .topbar-actions { display: flex; align-items: center; gap: 10px; }
 
-.mode-switch {
-  display: inline-flex; padding: 3px; gap: 2px;
-  border: 1px solid var(--border); border-radius: 9px; background: var(--bg);
+.mode-toggle {
+  position: relative; display: inline-flex; align-items: center;
+  border: 1px solid var(--border); border-radius: 99px; background: var(--bg);
+  padding: 3px;
 }
-.mode-switch-tab {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 62px; min-height: 30px; padding: 4px 10px; border-radius: 6px;
-  font-size: 12px; font-weight: 600; text-decoration: none; color: var(--muted);
+.mode-toggle-thumb {
+  position: absolute; left: 3px; top: 3px; bottom: 3px; width: calc(50% - 3px);
+  border-radius: 99px; background: var(--accent);
+  box-shadow: 0 1px 4px rgba(37, 99, 235, .28);
+  transition: transform .2s ease;
 }
-.mode-switch-tab:hover { color: var(--accent); }
-.mode-switch-tab.is-active {
-  background: var(--accent); color: var(--accent-fg);
-  box-shadow: 0 1px 4px rgba(37, 99, 235, .25);
+.mode-toggle[data-active="onnx"] .mode-toggle-thumb { transform: translateX(100%); }
+.mode-toggle-option {
+  position: relative; z-index: 1; min-width: 68px; min-height: 28px;
+  border: 0; background: none; border-radius: 99px;
+  font-size: 12px; font-weight: 600; color: var(--muted);
 }
+.mode-toggle-option.is-active { color: var(--accent-fg); }
+.mode-toggle-option:not(.is-active):hover { color: var(--accent); }
 .settings-panel summary { color: var(--accent); }
 .settings-panel .button { width: 100%; }
 

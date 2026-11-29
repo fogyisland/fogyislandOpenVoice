@@ -54,7 +54,7 @@ const api = {
   audioUrl: (id) => `/api/audio/${encodeURIComponent(id)}`,
 };
 
-const MODE = document.body.dataset.mode === 'onnx' ? 'onnx' : 'python';
+let MODE = location.pathname === '/node' ? 'onnx' : 'python';
 const state = { engineReady: false, capabilities: null, voices: [], selectedVoiceId: '', busy: false, uploading: false };
 const samples = {
   zh: '今天天气真好，我们一起出去走走吧。语音克隆让每个人都能拥有自己的数字声音。',
@@ -69,8 +69,56 @@ const el = Object.fromEntries([
   'empty', 'result', 'result-text', 'result-meta', 'player', 'download', 'copy', 'detect',
   'detect-result', 'clear', 'history-list', 'settings-panel', 'settings-note',
   'setting-base-url', 'setting-api-key', 'setting-model', 'setting-voice', 'key-status',
-  'onnx-status', 'settings-save',
+  'onnx-status', 'settings-save', 'mode-toggle', 'mode-badge', 'progress-note', 'footer-note',
 ].map((id) => [id, document.getElementById(id)]));
+
+const defaultTexts = {
+  python: '你好，欢迎使用本地 OpenVoice 声音克隆工作台。',
+  onnx: '你好，这是纯 Node.js 模式的声音克隆测试。',
+};
+let textTouched = false;
+
+function applyModeUI() {
+  const isNode = MODE === 'onnx';
+  document.body.dataset.mode = MODE;
+  el['mode-badge'].textContent = isNode ? 'Node.js 模式' : 'Python 模式';
+  el['mode-toggle'].dataset.active = MODE;
+  for (const option of el['mode-toggle'].querySelectorAll('.mode-toggle-option')) {
+    const active = option.dataset.mode === MODE;
+    option.classList.toggle('is-active', active);
+    option.setAttribute('aria-selected', String(active));
+  }
+  el.detect.hidden = isNode;
+  el['progress-note'].textContent = isNode
+    ? '首次加载 ONNX 模型约需 2 秒'
+    : '首次加载模型可能需要几十秒';
+  el['footer-note'].textContent = isNode
+    ? '纯 Node.js 推理 · 使用 ONNX Runtime · 运行时无需 Python'
+    : '本地运行 · 数据不会离开这台设备 · 基于 MyShell OpenVoice';
+  el['settings-note'].textContent = isNode
+    ? '纯 Node.js 模式运行时不需要 Python。基础语音由 OpenAI 兼容 TTS 生成；ONNX 模型缺失时启动脚本会询问是否下载。'
+    : '配置 OpenAI 兼容 TTS 后，可使用「基础说话人」中的 OpenAI 选项合成任意语言。';
+  el['settings-panel'].open = isNode;
+  if (!textTouched) {
+    el.text.value = defaultTexts[MODE] ?? defaultTexts.python;
+  }
+  el.counter.textContent = `${el.text.value.length} / ${el.text.maxLength}`;
+  applyProviderRule();
+  renderStatus();
+}
+
+function setMode(next) {
+  if (next !== 'python' && next !== 'onnx') {
+    return;
+  }
+  if (next === MODE) {
+    return;
+  }
+  MODE = next;
+  window.history.replaceState(null, '', next === 'onnx' ? '/node' : '/');
+  applyModeUI();
+  void refreshHealth();
+}
 
 let history = readJson('openvoice.history.v1', []);
 const theme = localStorage.getItem('openvoice.theme');
@@ -477,7 +525,20 @@ function playEntry(entry) {
 }
 
 function bindEvents() {
+  el['mode-toggle'].addEventListener('click', (event) => {
+    const option = event.target instanceof Element ? event.target.closest('.mode-toggle-option') : null;
+    if (option?.dataset.mode) {
+      setMode(option.dataset.mode);
+    }
+  });
+  window.addEventListener('popstate', () => {
+    MODE = location.pathname === '/node' ? 'onnx' : 'python';
+    applyModeUI();
+    void refreshHealth();
+  });
+
   el.text.addEventListener('input', () => {
+    textTouched = true;
     el.counter.textContent = `${el.text.value.length} / ${el.text.maxLength}`;
     setFieldError('text-error', '', 'text');
     updateButton();
@@ -586,7 +647,7 @@ async function init() {
   bindEvents();
   el.counter.textContent = `0 / ${el.text.maxLength}`;
   renderHistory();
-  applyProviderRule();
+  applyModeUI();
   await loadSettings();
   await refreshVoices();
   await refreshHealth();
